@@ -1,11 +1,13 @@
 {
   "name": "nexo-app",
-  "version": "2.3.0",
+  "version": "2.4.0",
+  "type": "module",
   "private": true,
   "scripts": {
+    "icons": "node generate-icons.mjs",
     "dev": "python3 -m http.server 8000",
-    "deploy:git": "git add . && git commit -m \"fix: PWA v6 + vercel.json\" && git push",
+    "deploy:git": "git add . && git commit -m \"feat: pacote, sw.js e gerador de icones\" && git push",
     "deploy:vercel": "npx vercel --prod --yes",
-    "deploy": "npm run deploy:git && npm run deploy:vercel"
+    "build": "npm run icons && npm run deploy:git && npm run deploy:vercel"
   }
 }
