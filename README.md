@@ -12,5 +12,7 @@ npm run dev
 \`\`\`
 Acesse \`http://localhost:8000\` no navegador.
 
----
-Desenvolvido por **Anderson Pereira Silva** (Silva Apps / APS) — [@anderson_ps1](https://instagram.com/anderson_ps1)
+## 📲 Contato
+- **Anderson Pereira Silva** (Silva Apps / APS — Patos-PB)
+- Instagram: [@anderson_ps1](https://instagram.com/anderson_ps1)
+- WhatsApp: (83) 99876-5554

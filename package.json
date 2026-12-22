@@ -1,6 +1,6 @@
 {
   "name": "nexo-app",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Landing page e PWA instalável para o Nexo com comandos de voz em tempo real.",
   "main": "index.html",
   "scripts": {
