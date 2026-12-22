@@ -1,0 +1,732 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexo — Sua vida organizada por voz e IA</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            950: '#09090B',
+                            900: '#0F172A',
+                            800: '#1E293B',
+                        },
+                        neon: {
+                            cyan: '#00F0FF',
+                            emerald: '#10B981',
+                            purple: '#8B5CF6',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'wave': 'wave 1.2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        },
+                        wave: {
+                            '0%, 100%': { transform: 'scaleY(0.4)' },
+                            '50%': { transform: 'scaleY(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #09090B;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+        /* Glassmorphism utility */
+        .glass {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-strong {
+            background: rgba(9, 9, 11, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .neon-glow-cyan {
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
+        }
+        .neon-glow-purple {
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.2);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #00F0FF 0%, #8B5CF6 50%, #10B981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090B;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E293B;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        /* Voice bars animation delay */
+        .wave-bar:nth-child(1) { animation-delay: 0.0s; }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.6s; }
+        /* Accordion transition */
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease-out, opacity 0.35s ease-out;
+            opacity: 0;
+        }
+        .faq-item.active .faq-answer {
+            max-height: 300px;
+            opacity: 1;
+        }
+        .faq-item.active .faq-icon {
+            transform: rotate(45deg);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-neon-cyan/30 selection:text-white">
+
+    <!-- Background Ambient Glows -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-neon-cyan/15 rounded-full blur-[120px]"></div>
+        <div class="absolute top-1/3 -right-40 w-96 h-96 bg-neon-purple/15 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-0 left-1/3 w-[500px] h-[500px] bg-neon-emerald/10 rounded-full blur-[140px]"></div>
+    </div>
+
+    <!-- 1. HEADER / NAVBAR FIXO -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass-strong transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo SVG Nexo -->
+                <a href="#" class="flex items-center gap-3 group focus:outline-none">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-cyan/20 to-neon-purple/20 border border-neon-cyan/40 flex items-center justify-center group-hover:neon-glow-cyan transition-all duration-300">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 18V6L12 14L19 6V18" stroke="url(#nexo-grad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="12" cy="14" r="2" fill="#00F0FF"/>
+                            <defs>
+                                <linearGradient id="nexo-grad" x1="5" y1="6" x2="19" y2="18" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#00F0FF"/>
+                                    <stop offset="0.5" stop-color="#8B5CF6"/>
+                                    <stop offset="1" stop-color="#10B981"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-white">Nexo<span class="text-neon-cyan">.</span></span>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                    <a href="#recursos" class="hover:text-neon-cyan transition-colors">Recursos</a>
+                    <a href="#demo" class="hover:text-neon-cyan transition-colors">Demonstração</a>
+                    <a href="#como-funciona" class="hover:text-neon-cyan transition-colors">Como Funciona</a>
+                    <a href="#planos" class="hover:text-neon-cyan transition-colors">Planos</a>
+                    <a href="#faq" class="hover:text-neon-cyan transition-colors">FAQ</a>
+                </nav>
+
+                <!-- CTA Button & Mobile Menu Toggle -->
+                <div class="flex items-center gap-3">
+                    <button onclick="showToast('Redirecionando para a App Store / Google Play...', 'info')" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-neon-cyan text-dark-950 font-semibold text-sm hover:bg-white transition-all duration-300 shadow-lg shadow-neon-cyan/20 active:scale-95">
+                        Baixar App
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    </button>
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" aria-label="Abrir menu" class="md:hidden p-2.5 rounded-xl glass text-slate-200 hover:text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden glass-strong border-t border-white/10 px-4 pt-3 pb-6 space-y-2">
+            <a href="#recursos" class="block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/5 hover:text-neon-cyan font-medium">Recursos</a>
+            <a href="#demo" class="block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/5 hover:text-neon-cyan font-medium">Demonstração</a>
+            <a href="#como-funciona" class="block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/5 hover:text-neon-cyan font-medium">Como Funciona</a>
+            <a href="#planos" class="block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/5 hover:text-neon-cyan font-medium">Planos</a>
+            <a href="#faq" class="block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/5 hover:text-neon-cyan font-medium">FAQ</a>
+            <button onclick="showToast('Preparando download do Nexo v2.0...', 'success')" class="w-full mt-2 px-5 py-3.5 rounded-xl bg-neon-cyan text-dark-950 font-bold text-center">Baixar App Grátis</button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="relative z-10 pt-28 md:pt-36">
+
+        <!-- 2. HERO SECTION -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 lg:pb-28">
+            <div class="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                <!-- Left Copy -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <!-- Badge -->
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-neon-cyan/30 text-xs sm:text-sm font-medium text-neon-cyan mb-6">
+                        <span class="w-2 h-2 rounded-full bg-neon-cyan animate-pulse"></span>
+                        Novo • Versão 2.0 com IA de Voz em Tempo Real
+                    </div>
+
+                    <!-- Headline -->
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-white mb-6">
+                        Sua mente livre da bagunça. <br class="hidden sm:inline">
+                        <span class="gradient-text">Sua vida organizada por voz.</span>
+                    </h1>
+
+                    <!-- Subheadline -->
+                    <p class="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+                        O <strong class="text-white">Nexo</strong> transforma áudios rápidos e pensamentos bagunçados do dia a dia em tarefas estruturadas, controle de gastos via Pix, lembretes inteligentes e foco total — sem planilhas e sem digitação.
+                    </p>
+
+                    <!-- CTAs -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 mb-10">
+                        <a href="#planos" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-neon-cyan text-dark-950 font-bold text-base hover:bg-white transition-all duration-300 shadow-lg shadow-neon-cyan/25 active:scale-95 text-center">
+                            Começar Grátis
+                        </a>
+                        <a href="#demo" class="w-full sm:w-auto px-8 py-4 rounded-2xl glass text-white font-semibold text-base hover:bg-white/10 border border-white/15 transition-all duration-300 flex items-center justify-center gap-2 active:scale-95">
+                            <svg class="w-5 h-5 text-neon-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            Ver Demonstração
+                        </a>
+                    </div>
+
+                    <!-- Mini Social Proof -->
+                    <div class="flex items-center justify-center lg:justify-start gap-4 text-sm text-slate-400">
+                        <div class="flex -space-x-2">
+                            <img src="https://placehold.co/40x40/1E293B/00F0FF?text=L" alt="Usuário" class="w-8 h-8 rounded-full border-2 border-dark-950">
+                            <img src="https://placehold.co/40x40/1E293B/10B981?text=M" alt="Usuário" class="w-8 h-8 rounded-full border-2 border-dark-950">
+                            <img src="https://placehold.co/40x40/1E293B/8B5CF6?text=C" alt="Usuário" class="w-8 h-8 rounded-full border-2 border-dark-950">
+                        </div>
+                        <p><span class="text-white font-semibold">+18.500 brasileiros</span> já recuperaram seu foco diário</p>
+                    </div>
+                </div>
+
+                <!-- Right Interactive Smartphone Mockup -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="relative w-[300px] sm:w-[320px] h-[610px] rounded-[44px] bg-dark-950 border-[8px] border-slate-800 shadow-2xl neon-glow-purple animate-float overflow-hidden flex flex-col">
+                        <!-- Dynamic Island / Notch -->
+                        <div class="absolute top-3 left-1/2 -translate-x-1/2 w-24 h-6 bg-black rounded-full z-20 flex items-center justify-center">
+                            <div class="w-2 h-2 rounded-full bg-neon-cyan/60 animate-pulse"></div>
+                        </div>
+
+                        <!-- App Screen Content -->
+                        <div class="flex-1 bg-gradient-to-b from-dark-900 via-dark-950 to-dark-950 p-5 pt-12 flex flex-col justify-between">
+                            <div>
+                                <!-- Header App -->
+                                <div class="flex items-center justify-between mb-6">
+                                    <div>
+                                        <p class="text-xs text-slate-400">Boa noite, Lucas</p>
+                                        <h3 class="text-base font-bold text-white">Resumo de Hoje</h3>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full bg-neon-emerald/15 text-neon-emerald text-[10px] font-semibold border border-neon-emerald/30">Online</span>
+                                </div>
+
+                                <!-- Mini Cards inside Phone -->
+                                <div class="space-y-3">
+                                    <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-[11px] font-medium text-neon-emerald">💸 Gasto via Pix</span>
+                                            <span class="text-[10px] text-slate-500">Agora</span>
+                                        </div>
+                                        <p class="text-sm font-semibold text-white">Almoço • R$ 45,00</p>
+                                        <p class="text-[11px] text-slate-400 mt-0.5">Categoria: Alimentação</p>
+                                    </div>
+
+                                    <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-[11px] font-medium text-neon-cyan">⏰ Lembrete Ativo</span>
+                                            <span class="text-[10px] text-slate-500">Amanhã 10h</span>
+                                        </div>
+                                        <p class="text-sm font-semibold text-white">Pagar fatura da internet</p>
+                                        <p class="text-[11px] text-slate-400 mt-0.5">Alerta no WhatsApp + Push</p>
+                                    </div>
+
+                                    <div class="p-3.5 rounded-2xl bg-neon-purple/10 border border-neon-purple/30">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-[11px] font-medium text-neon-purple">🧠 Modo Foco</span>
+                                            <span class="text-[10px] text-slate-400">25 min</span>
+                                        </div>
+                                        <p class="text-xs text-slate-200">Notificações não-essenciais silenciadas até você terminar sua tarefa.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Interactive Voice Button Inside Phone -->
+                            <div class="pt-4 border-t border-white/10 text-center">
+                                <div class="flex items-center justify-center gap-1 h-6 mb-3">
+                                    <span class="wave-bar w-1 h-5 bg-neon-cyan rounded-full animate-wave"></span>
+                                    <span class="wave-bar w-1 h-5 bg-neon-purple rounded-full animate-wave"></span>
+                                    <span class="wave-bar w-1 h-5 bg-neon-emerald rounded-full animate-wave"></span>
+                                    <span class="wave-bar w-1 h-5 bg-neon-cyan rounded-full animate-wave"></span>
+                                    <span class="wave-bar w-1 h-5 bg-neon-purple rounded-full animate-wave"></span>
+                                </div>
+                                <button onclick="showToast('Ouvindo... Diga uma tarefa, gasto ou lembrete!', 'info')" class="w-14 h-14 mx-auto rounded-full bg-gradient-to-tr from-neon-cyan to-neon-purple p-[2px] shadow-lg shadow-neon-cyan/30 active:scale-95 transition-transform">
+                                    <div class="w-full h-full rounded-full bg-dark-950 flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-neon-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                                    </div>
+                                </button>
+                                <p class="text-[11px] text-slate-400 mt-2">Toque para falar com o Nexo</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SIMULADOR INTERATIVO (MINI-DEMO AO VIVO) -->
+        <section id="demo" class="py-20 bg-dark-900/40 border-y border-white/5">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <span class="text-neon-cyan font-semibold text-sm tracking-wider uppercase">Teste Agora</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2 mb-4">Veja a IA do Nexo em ação</h2>
+                    <p class="text-slate-400 max-w-2xl mx-auto">Clique em um dos comandos de voz abaixo e veja como o Nexo entende o contexto e organiza tudo automaticamente em segundos.</p>
+                </div>
+
+                <div class="glass rounded-3xl p-6 sm:p-8 border border-white/10 shadow-2xl">
+                    <!-- Command Buttons -->
+                    <div class="flex flex-wrap justify-center gap-3 mb-8">
+                        <button onclick="simulateVoice('pix')" class="px-5 py-3 rounded-2xl bg-white/5 hover:bg-neon-emerald/15 border border-white/10 hover:border-neon-emerald/50 text-sm text-slate-200 font-medium transition-all active:scale-95 flex items-center gap-2">
+                            <span>🎙️</span> "Gastei 45 reais no almoço no Pix"
+                        </button>
+                        <button onclick="simulateVoice('lembrete')" class="px-5 py-3 rounded-2xl bg-white/5 hover:bg-neon-cyan/15 border border-white/10 hover:border-neon-cyan/50 text-sm text-slate-200 font-medium transition-all active:scale-95 flex items-center gap-2">
+                            <span>🎙️</span> "Me lembra de pagar a internet amanhã às 10h"
+                        </button>
+                        <button onclick="simulateVoice('rotina')" class="px-5 py-3 rounded-2xl bg-white/5 hover:bg-neon-purple/15 border border-white/10 hover:border-neon-purple/50 text-sm text-slate-200 font-medium transition-all active:scale-95 flex items-center gap-2">
+                            <span>🎙️</span> "Organiza meu treino e estudos da semana"
+                        </button>
+                    </div>
+
+                    <!-- Output Display Area -->
+                    <div id="demo-output" class="min-h-[190px] rounded-2xl bg-dark-950/90 border border-white/10 p-6 flex flex-col items-center justify-center text-center transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center mb-3 text-slate-500">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                        </div>
+                        <p class="text-slate-400 text-sm sm:text-base">Selecione um comando acima para simular o processamento de IA em tempo real.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. RECURSOS PRINCIPAIS -->
+        <section id="recursos" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+            <div class="text-center mb-16">
+                <span class="text-neon-purple font-semibold text-sm tracking-wider uppercase">Poderoso e Simples</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2 mb-4">Tudo o que você precisa, sem ruído digital</h2>
+                <p class="text-slate-400 max-w-2xl mx-auto">Esqueça dezenas de abas abertas e aplicativos complicados. O Nexo centraliza sua rotina em um único lugar inteligente.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div class="glass rounded-3xl p-6 hover:border-neon-cyan/40 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-2xl bg-neon-cyan/10 border border-neon-cyan/30 flex items-center justify-center mb-5 text-neon-cyan group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Captura por Voz Instantânea</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">Fale no trânsito, na academia ou antes de dormir. O Nexo transcreve, entende o contexto e categoriza tudo na hora.</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="glass rounded-3xl p-6 hover:border-neon-emerald/40 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-2xl bg-neon-emerald/10 border border-neon-emerald/30 flex items-center justify-center mb-5 text-neon-emerald group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Controle Financeiro sem Planilhas</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">Registre gastos no Pix ou cartão por áudio em 2 segundos e receba resumos semanais claros de para onde foi seu dinheiro.</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="glass rounded-3xl p-6 hover:border-neon-purple/40 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-2xl bg-neon-purple/10 border border-neon-purple/30 flex items-center justify-center mb-5 text-neon-purple group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Filtro Anti-Procrastinação</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">O Modo Foco prioriza apenas as 3 tarefas essenciais do dia e silencia ruídos desnecessários para você finalmente concluir seus planos.</p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="glass rounded-3xl p-6 hover:border-neon-cyan/40 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-2xl bg-neon-cyan/10 border border-neon-cyan/30 flex items-center justify-center mb-5 text-neon-cyan group-hover:scale-110 transition-transform">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Integração WhatsApp & Calendário</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">Encaminhe áudios do WhatsApp direto para o Nexo ou sincronize automaticamente compromissos com o Google Agenda.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. COMO FUNCIONA (3 PASSOS) -->
+        <section id="como-funciona" class="py-20 bg-dark-900/30 border-y border-white/5">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <span class="text-neon-emerald font-semibold text-sm tracking-wider uppercase">Simples assim</span>
+                    <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2">Como funciona na prática</h2>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Passo 1 -->
+                    <div class="relative p-8 rounded-3xl glass border border-white/10">
+                        <span class="text-5xl font-extrabold text-neon-cyan/20 absolute top-4 right-6">01</span>
+                        <h3 class="text-xl font-bold text-white mb-3 mt-4">Fale ou mande áudio</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">Aperte o botão de microfone no app ou encaminhe um áudio no WhatsApp. Não precisa usar palavras formais — fale do seu jeito.</p>
+                    </div>
+                    <!-- Passo 2 -->
+                    <div class="relative p-8 rounded-3xl glass border border-white/10">
+                        <span class="text-5xl font-extrabold text-neon-purple/20 absolute top-4 right-6">02</span>
+                        <h3 class="text-xl font-bold text-white mb-3 mt-4">A IA entende o contexto</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">Nosso motor neural identifica datas, valores em reais, categorias financeiras e prioridades automaticamente em menos de 1 segundo.</p>
+                    </div>
+                    <!-- Passo 3 -->
+                    <div class="relative p-8 rounded-3xl glass border border-white/10">
+                        <span class="text-5xl font-extrabold text-neon-emerald/20 absolute top-4 right-6">03</span>
+                        <h3 class="text-xl font-bold text-white mb-3 mt-4">Tudo organizado sozinho</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">Sua agenda, finanças e lista de foco se atualizam instantaneamente. Você só recebe o alerta no momento exato em que precisa agir.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. PLANOS / PREÇOS -->
+        <section id="planos" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+            <div class="text-center mb-16">
+                <span class="text-neon-cyan font-semibold text-sm tracking-wider uppercase">Preços Transparentes</span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-white mt-2 mb-4">Escolha o plano ideal para o seu ritmo</h2>
+                <p class="text-slate-400">Comece grátis hoje mesmo. Sem cartão de crédito obrigatório.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 items-stretch">
+                <!-- Plano Free -->
+                <div class="glass rounded-3xl p-8 border border-white/10 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-2">Nexo Essencial</h3>
+                        <p class="text-sm text-slate-400 mb-6">Perfeito para testar e organizar tarefas básicas.</p>
+                        <div class="flex items-baseline gap-1 mb-8">
+                            <span class="text-4xl font-extrabold text-white">R$ 0</span>
+                            <span class="text-slate-400 text-sm">/ para sempre</span>
+                        </div>
+                        <ul class="space-y-4 text-sm text-slate-300 mb-8">
+                            <li class="flex items-center gap-3"><span class="text-neon-emerald">✓</span> Até 30 comandos de voz por mês</li>
+                            <li class="flex items-center gap-3"><span class="text-neon-emerald">✓</span> Controle básico de despesas</li>
+                            <li class="flex items-center gap-3"><span class="text-neon-emerald">✓</span> Lembretes por notificação push</li>
+                            <li class="flex items-center gap-3 text-slate-500"><span>—</span> Integração com WhatsApp</li>
+                        </ul>
+                    </div>
+                    <button onclick="showToast('Conta gratuita criada! Verifique seu e-mail para começar.', 'success')" class="w-full py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold transition-all active:scale-95">
+                        Começar Grátis
+                    </button>
+                </div>
+
+                <!-- Plano Pro -->
+                <div class="relative glass rounded-3xl p-8 border border-neon-cyan/50 neon-glow-cyan flex flex-col justify-between">
+                    <div class="absolute -top-3.5 right-8 px-3.5 py-1 rounded-full bg-neon-cyan text-dark-950 text-xs font-extrabold uppercase tracking-wide">
+                        Mais Popular
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-2">Nexo Pro</h3>
+                        <p class="text-sm text-slate-300 mb-6">Inteligência ilimitada para quem quer máxima clareza mental.</p>
+                        <div class="flex items-baseline gap-1 mb-8">
+                            <span class="text-4xl font-extrabold text-white">R$ 19,90</span>
+                            <span class="text-slate-400 text-sm">/ mês</span>
+                        </div>
+                        <ul class="space-y-4 text-sm text-slate-200 mb-8">
+                            <li class="flex items-center gap-3"><span class="text-neon-cyan">✓</span> Comandos de voz ilimitados em tempo real</li>
+                            <li class="flex items-center gap-3"><span class="text-neon-cyan">✓</span> Integração completa com WhatsApp & Agenda</li>
+                            <li class="flex items-center gap-3"><span class="text-neon-cyan">✓</span> Relatórios financeiros semanais por IA</li>
+                            <li class="flex items-center gap-3"><span class="text-neon-cyan">✓</span> Modo Foco avançado e prioridade máxima</li>
+                        </ul>
+                    </div>
+                    <button onclick="showToast('Você ganhou 7 dias grátis do Nexo Pro! Preparando ativação...', 'success')" class="w-full py-3.5 rounded-xl bg-neon-cyan hover:bg-white text-dark-950 font-bold transition-all shadow-lg shadow-neon-cyan/20 active:scale-95">
+                        Testar 7 Dias Grátis
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. PROVA SOCIAL (DEPOIMENTOS) -->
+        <section class="py-20 bg-dark-900/30 border-y border-white/5">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-white">Quem usa não volta atrás</h2>
+                </div>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="glass rounded-3xl p-6 border border-white/10">
+                        <div class="text-amber-400 text-sm mb-3">★★★★★</div>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-5">"Eu sempre esquecia de anotar os gastos do dia. Agora saio do mercado, mando um áudio de 3 segundos pro Nexo e pronto. Salvou meu orçamento."</p>
+                        <div class="flex items-center gap-3">
+                            <img src="https://placehold.co/40x40/1E293B/00F0FF?text=R" alt="Rafael" class="w-10 h-10 rounded-full">
+                            <div>
+                                <p class="text-sm font-semibold text-white">Rafael Mendes</p>
+                                <p class="text-xs text-slate-400">Designer Freelancer • SP</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass rounded-3xl p-6 border border-white/10">
+                        <div class="text-amber-400 text-sm mb-3">★★★★★</div>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-5">"A integração com o WhatsApp é genial. Quando lembro de algo importante no meio da rua, só encaminho um áudio e o Nexo agenda tudo no calendário."</p>
+                        <div class="flex items-center gap-3">
+                            <img src="https://placehold.co/40x40/1E293B/10B981?text=C" alt="Camila" class="w-10 h-10 rounded-full">
+                            <div>
+                                <p class="text-sm font-semibold text-white">Camila Duarte</p>
+                                <p class="text-xs text-slate-400">Médica • BH</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass rounded-3xl p-6 border border-white/10">
+                        <div class="text-amber-400 text-sm mb-3">★★★★★</div>
+                        <p class="text-slate-300 text-sm leading-relaxed mb-5">"O filtro anti-procrastinação mudou minha semana. Em vez de 30 tarefas perdidas, acordo sabendo exatamente as 3 coisas que importam."</p>
+                        <div class="flex items-center gap-3">
+                            <img src="https://placehold.co/40x40/1E293B/8B5CF6?text=T" alt="Thiago" class="w-10 h-10 rounded-full">
+                            <div>
+                                <p class="text-sm font-semibold text-white">Thiago Alencar</p>
+                                <p class="text-xs text-slate-400">Desenvolvedor • PB</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. FAQ INTERATIVO -->
+        <section id="faq" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+            <div class="text-center mb-12">
+                <span class="text-neon-purple font-semibold text-sm tracking-wider uppercase">Dúvidas Frequentes</span>
+                <h2 class="text-3xl font-bold text-white mt-2">Perguntas e Respostas</h2>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Item 1 -->
+                <div class="faq-item glass rounded-2xl border border-white/10 overflow-hidden">
+                    <button class="faq-toggle w-full px-6 py-5 text-left flex items-center justify-between focus:outline-none">
+                        <span class="font-semibold text-white">Meus áudios e dados financeiros estão seguros?</span>
+                        <span class="faq-icon text-neon-cyan text-2xl font-light transition-transform duration-300">+</span>
+                    </button>
+                    <div class="faq-answer px-6">
+                        <p class="text-sm text-slate-400 pb-5 leading-relaxed">Sim. Todos os áudios são processados com criptografia de ponta a ponta (AES-256) e descartados logo após a extração do texto. Seguimos rigorosamente a LGPD e nunca vendemos seus dados.</p>
+                    </div>
+                </div>
+                <!-- Item 2 -->
+                <div class="faq-item glass rounded-2xl border border-white/10 overflow-hidden">
+                    <button class="faq-toggle w-full px-6 py-5 text-left flex items-center justify-between focus:outline-none">
+                        <span class="font-semibold text-white">O Nexo funciona sem internet (offline)?</span>
+                        <span class="faq-icon text-neon-cyan text-2xl font-light transition-transform duration-300">+</span>
+                    </button>
+                    <div class="faq-answer px-6">
+                        <p class="text-sm text-slate-400 pb-5 leading-relaxed">Sim! Você pode gravar seus comandos mesmo no modo avião ou no metrô. Assim que sua conexão voltar, a IA sincroniza e organiza tudo automaticamente em segundo plano.</p>
+                    </div>
+                </div>
+                <!-- Item 3 -->
+                <div class="faq-item glass rounded-2xl border border-white/10 overflow-hidden">
+                    <button class="faq-toggle w-full px-6 py-5 text-left flex items-center justify-between focus:outline-none">
+                        <span class="font-semibold text-white">Posso cancelar o plano Pro quando quiser?</span>
+                        <span class="faq-icon text-neon-cyan text-2xl font-light transition-transform duration-300">+</span>
+                    </button>
+                    <div class="faq-answer px-6">
+                        <p class="text-sm text-slate-400 pb-5 leading-relaxed">Com certeza. Não há fidelidade nem multa. Você cancela com um toque direto nas configurações do aplicativo ou pela loja do seu celular.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 9. FOOTER -->
+    <footer class="border-t border-white/10 bg-dark-950/80 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-12 gap-8 items-center">
+                <div class="md:col-span-4">
+                    <a href="#" class="flex items-center gap-2 mb-3">
+                        <span class="text-xl font-bold text-white">Nexo<span class="text-neon-cyan">.</span></span>
+                    </a>
+                    <p class="text-xs text-slate-400 max-w-xs">Assistente pessoal e organizador de vida digital por voz e inteligência artificial.</p>
+                </div>
+
+                <!-- Newsletter Capture -->
+                <div class="md:col-span-5">
+                    <p class="text-xs font-semibold text-slate-300 mb-2">Receba novidades e dicas de produtividade:</p>
+                    <form onsubmit="handleNewsletter(event)" class="flex gap-2">
+                        <input type="email" id="newsletter-email" required placeholder="seu@email.com" class="flex-1 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-neon-cyan">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-neon-cyan text-dark-950 font-semibold text-sm hover:bg-white transition-colors">
+                            Assinar
+                        </button>
+                    </form>
+                </div>
+
+                <div class="md:col-span-3 text-left md:text-right text-xs text-slate-500">
+                    <p>Nexo © 2026. Todos os direitos reservados.</p>
+                    <div class="flex md:justify-end gap-4 mt-2">
+                        <a href="#" class="hover:text-slate-300">Privacidade</a>
+                        <a href="#" class="hover:text-slate-300">Termos</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- JavaScript Interactivity -->
+    <script>
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        // Close mobile menu when clicking a link
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // Toast Notification System (Non-blocking, replaces alert())
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'border-neon-emerald/50 bg-dark-900/95 text-white',
+                info: 'border-neon-cyan/50 bg-dark-900/95 text-white',
+            };
+            const icons = {
+                success: '✅',
+                info: '✨',
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border shadow-2xl backdrop-blur-md text-sm font-medium transform translate-y-4 opacity-0 transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${icons[type] || icons.info}</span><span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            // Animate In
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            // Auto Remove after 3.5s
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Interactive Voice Simulator
+        function simulateVoice(scenario) {
+            const output = document.getElementById('demo-output');
+            
+            // Step 1: Show AI Processing state
+            output.innerHTML = `
+                <div class="flex flex-col items-center justify-center py-6">
+                    <div class="flex items-center gap-1.5 h-8 mb-3">
+                        <span class="wave-bar w-1.5 h-6 bg-neon-cyan rounded-full animate-wave"></span>
+                        <span class="wave-bar w-1.5 h-6 bg-neon-purple rounded-full animate-wave"></span>
+                        <span class="wave-bar w-1.5 h-6 bg-neon-emerald rounded-full animate-wave"></span>
+                        <span class="wave-bar w-1.5 h-6 bg-neon-cyan rounded-full animate-wave"></span>
+                    </div>
+                    <p class="text-neon-cyan text-sm font-medium animate-pulse">Processando áudio e extraindo contexto...</p>
+                </div>
+            `;
+
+            // Step 2: Render structured result after delay
+            setTimeout(() => {
+                if (scenario === 'pix') {
+                    output.innerHTML = `
+                        <div class="w-full max-w-md text-left p-5 rounded-2xl bg-neon-emerald/10 border border-neon-emerald/40 shadow-lg">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-2.5 py-1 rounded-full bg-neon-emerald/20 text-neon-emerald text-xs font-bold">💸 Despesa Registrada</span>
+                                <span class="text-xs text-slate-400">Agora • Pix</span>
+                            </div>
+                            <h4 class="text-lg font-bold text-white">Almoço — R$ 45,00</h4>
+                            <p class="text-sm text-slate-300 mt-1">Categoria automática: <strong class="text-white">Alimentação</strong></p>
+                            <div class="mt-4 pt-3 border-t border-white/10 flex justify-between text-xs text-slate-400">
+                                <span>Saldo mensal atualizado</span>
+                                <span class="text-neon-emerald font-semibold">Salvo ✓</span>
+                            </div>
+                        </div>
+                    `;
+                    showToast('Despesa de R$ 45,00 registrada no controle financeiro!', 'success');
+                } else if (scenario === 'lembrete') {
+                    output.innerHTML = `
+                        <div class="w-full max-w-md text-left p-5 rounded-2xl bg-neon-cyan/10 border border-neon-cyan/40 shadow-lg">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-2.5 py-1 rounded-full bg-neon-cyan/20 text-neon-cyan text-xs font-bold">⏰ Lembrete Agendado</span>
+                                <span class="text-xs text-slate-400">Amanhã às 10:00</span>
+                            </div>
+                            <h4 class="text-lg font-bold text-white">Pagar fatura da internet</h4>
+                            <p class="text-sm text-slate-300 mt-1">Prioridade: <strong class="text-white">Alta</strong> • Alerta via WhatsApp + Push</p>
+                            <div class="mt-4 pt-3 border-t border-white/10 flex justify-between text-xs text-slate-400">
+                                <span>Sincronizado com Google Agenda</span>
+                                <span class="text-neon-cyan font-semibold">Ativo ✓</span>
+                            </div>
+                        </div>
+                    `;
+                    showToast('Lembrete agendado para amanhã às 10h!', 'success');
+                } else if (scenario === 'rotina') {
+                    output.innerHTML = `
+                        <div class="w-full max-w-md text-left p-5 rounded-2xl bg-neon-purple/10 border border-neon-purple/40 shadow-lg">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-2.5 py-1 rounded-full bg-neon-purple/20 text-neon-purple text-xs font-bold">📅 Cronograma Criado</span>
+                                <span class="text-xs text-slate-400">Seg a Sex</span>
+                            </div>
+                            <h4 class="text-lg font-bold text-white">Treino & Estudos da Semana</h4>
+                            <ul class="text-sm text-slate-300 mt-2 space-y-1">
+                                <li>• <strong>07:00 – 08:00:</strong> Treino (Força / Cardio)</li>
+                                <li>• <strong>19:30 – 21:00:</strong> Bloco de Estudos (Modo Foco)</li>
+                            </ul>
+                            <div class="mt-4 pt-3 border-t border-white/10 flex justify-between text-xs text-slate-400">
+                                <span>5 blocos adicionados à sua rotina</span>
+                                <span class="text-neon-purple font-semibold">Organizado ✓</span>
+                            </div>
+                        </div>
+                    `;
+                    showToast('Cronograma semanal criado e pronto para começar!', 'success');
+                }
+            }, 900);
+        }
+
+        // FAQ Accordion Logic
+        document.querySelectorAll('.faq-toggle').forEach(button => {
+            button.addEventListener('click', () => {
+                const item = button.parentElement;
+                item.classList.toggle('active');
+            });
+        });
+
+        // Newsletter Form Handler
+        function handleNewsletter(event) {
+            event.preventDefault();
+            const input = document.getElementById('newsletter-email');
+            if (input.value) {
+                showToast('Inscrição confirmada! Você receberá nossas novidades.', 'success');
+                input.value = '';
+            }
+        }
+    </script>
+</body>
+</html>
+```
