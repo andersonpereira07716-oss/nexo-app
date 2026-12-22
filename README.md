@@ -6,15 +6,9 @@ Landing page moderna e **PWA instalável** para o **Nexo**, um aplicativo assist
 - **Demo ao vivo (Surge.sh):** https://nexo-app-aps.surge.sh
 - **Repositório:** https://github.com/andersonpereira07716-oss/nexo-app
 
-## ✨ Recursos
-- Design **dark mode** responsivo e mobile-first
-- Simulador interativo de comandos de voz
-- Notificações toast não-bloqueantes
-- **PWA completo** (`manifest.json`, Service Worker e ícone vetorial) para instalação no celular
-
 ## 🚀 Como rodar localmente
 \`\`\`bash
-python -m http.server 8000
+npm run dev
 \`\`\`
 Acesse \`http://localhost:8000\` no navegador.
 

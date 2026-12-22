@@ -1,0 +1,15 @@
+{
+  "name": "nexo-app",
+  "version": "2.0.0",
+  "description": "Landing page e PWA instalável para o Nexo com comandos de voz em tempo real.",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "deploy:surge": "surge . nexo-app-aps.surge.sh",
+    "deploy:git": "git add . && git commit -m \"chore: atualiza nexo-app\" && git push",
+    "deploy": "npm run deploy:git && npm run deploy:surge"
+  },
+  "keywords": ["pwa", "landing-page", "nexo", "voice-assistant", "aps"],
+  "author": "Anderson Pereira Silva <pereiraanderson0568@gmail.com>",
+  "license": "MIT"
+}
