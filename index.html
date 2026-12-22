@@ -116,6 +116,9 @@
             transform: rotate(45deg);
         }
     </style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#06b6d4">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
 </head>
 <body class="antialiased selection:bg-neon-cyan/30 selection:text-white">
 
@@ -727,6 +730,13 @@
             }
         }
     </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
 ```
