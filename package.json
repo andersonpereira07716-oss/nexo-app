@@ -1,11 +1,11 @@
 {
   "name": "nexo-app",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "scripts": {
     "dev": "python3 -m http.server 8000",
-    "deploy:surge": "surge . nexo-pwa-aps.surge.sh",
-    "deploy:git": "git add . && git commit -m \"fix: PWA v5 com manifest relativo e novo dominio Surge\" && git push",
-    "deploy": "npm run deploy:git && npm run deploy:surge"
+    "deploy:git": "git add . && git commit -m \"fix: PWA v6 + vercel.json\" && git push",
+    "deploy:vercel": "npx vercel --prod --yes",
+    "deploy": "npm run deploy:git && npm run deploy:vercel"
   }
 }
